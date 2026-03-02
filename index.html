@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CashReward - Earn Money</title>
+    
+    <!-- Monetag Ad Code -->
+    <script src='//libtl.com/sdk.js' data-zone='10672607' data-sdk='show_10672607'></script>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        
+        #app-container {
+            max-width: 420px;
+            width: 100%;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            position: relative;
+            min-height: 700px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Loading Screen */
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        
+        .loader {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #ff8c00;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Screens */
+        .screen {
+            display: none;
+            height: 100%;
+            flex-direction: column;
+        }
+        
+        .screen.active {
+            display: flex;
+        }
+        
+        /* Auth Screen */
+        #auth-screen {
+            padding: 32px 24px;
+            background: white;
+        }
+        
+        .auth-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        
+        .auth-header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+        
+        .auth-header p {
+            color: #6b7280;
+            font-size: 14px;
+        }
+        
+        .auth-tabs {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+        
+        .auth-tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            font-weight: 600;
+            color: #6b7280;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .auth-tab.active {
+            color: #667eea;
+            border-bottom: 2px solid #667eea;
+            margin-bottom: -2px;
+        }
+        
+        .auth-form {
+            display: none;
+        }
+        
+        .auth-form.active {
+            display: block;
+        }
+        
+        .input-group {
+            margin-bottom: 16px;
+        }
+        
+        .input-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 4px;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .auth-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-top: 8px;
+        }
+        
+        .auth-btn:active {
+            transform: scale(0.98);
+        }
+        
+        /* Main App Screen */
+        #main-screen {
+            background: #f3f4f6;
+            height: 100%;
+        }
+        
+        /* Header */
+        .app-header {
+            background: white;
+            padding: 20px 16px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        
+        .header-top h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1f2937;
+        }
+        
+        .header-icons {
+            display: flex;
+            gap: 16px;
+        }
+        
+        .icon-btn {
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ef4444;
+            color: white;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        /* Balance Card */
+        .balance-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 16px;
+            padding: 20px;
+            color: white;
+        }
+        
+        .balance-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 4px;
+        }
+        
+        .balance-amount {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        
+        .balance-actions {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .balance-action-btn {
+            flex: 1;
+            padding: 10px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .balance-action-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        /* Tasks Section */
+        .tasks-section {
+            padding: 20px 16px;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        
+        .section-header h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+        
+        .ads-left {
+            background: #e5e7eb;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #4b5563;
+        }
+        
+        .tasks-grid {
+            display: grid;
+            gap: 12px;
+        }
+        
+        .task-card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .task-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .task-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+        
+        .task-details h4 {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 4px;
+        }
+        
+        .task-details p {
+            font-size: 12px;
+            color: #6b7280;
+        }
+        
+        .task-reward {
+            font-weight: 600;
+            color: #10b981;
+        }
+        
+        .claim-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 12px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .claim-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .claim-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* Bottom Navigation */
+        .bottom-nav {
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 16px;
+            border-top: 1px solid #e5e7eb;
+            margin-top: auto;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            color: #9ca3af;
+            transition: color 0.3s;
+        }
+        
+        .nav-item.active {
+            color: #667eea;
+        }
+        
+        .nav-item span {
+            font-size: 10px;
+            font-weight: 500;
+        }
+        
+        /* Content Pages */
+        .content-page {
+            display: none;
+            padding: 20px 16px;
+            flex: 1;
+        }
+        
+        .content-page.active {
+            display: block;
+        }
+        
+        /* Wallet Page */
+        .withdrawal-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .info-label {
+            color: #6b7280;
+            font-size: 14px;
+        }
+        
+        .info-value {
+            font-weight: 600;
+            color: #1f2937;
+        }
+        
+        .withdraw-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+        
+        .withdraw-select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+        
+        .withdraw-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .history-list {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+        }
+        
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        
+        /* Referral Page */
+        .referral-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .referral-code-box {
+            background: #f3f4f6;
+            padding: 16px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin: 16px 0;
+        }
+        
+        .referral-code {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            color: #667eea;
+        }
+        
+        .copy-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #6b7280;
+        }
+        
+        .share-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 16px;
+        }
+        
+        /* Profile Page */
+        .profile-header {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            color: white;
+            font-size: 32px;
+            font-weight: 600;
+        }
+        
+        .profile-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 4px;
+        }
+        
+        .profile-email {
+            color: #6b7280;
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+        
+        .logout-btn {
+            width: 100%;
+            padding: 14px;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        /* Notifications Page */
+        .notifications-list {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+        }
+        
+        .notification-item {
+            padding: 16px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+        
+        .notification-title {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 4px;
+        }
+        
+        .notification-message {
+            color: #6b7280;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        
+        .notification-date {
+            font-size: 12px;
+            color: #9ca3af;
+        }
+        
+        /* Alert Modal */
+        #alert-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+        
+        .alert-content {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            max-width: 300px;
+            text-align: center;
+        }
+        
+        .alert-message {
+            margin-bottom: 20px;
+            color: #1f2937;
+        }
+        
+        .alert-ok {
+            padding: 10px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Main App Container -->
+    <div id="app-container">
+        <!-- Auth Screen -->
+        <div id="auth-screen" class="screen active">
+            <div class="auth-header">
+                <h1>CashReward</h1>
+                <p>Earn money by completing simple tasks</p>
+            </div>
+            
+            <div class="auth-tabs">
+                <div class="auth-tab active" onclick="switchAuthTab('login')">Login</div>
+                <div class="auth-tab" onclick="switchAuthTab('signup')">Sign Up</div>
+            </div>
+            
+            <!-- Login Form -->
+            <div id="login-form" class="auth-form active">
+                <div class="input-group">
+                    <label>Email</label>
+                    <input type="email" id="login-email" placeholder="Enter your email">
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" id="login-password" placeholder="Enter your password">
+                </div>
+                <button class="auth-btn" onclick="handleLogin()">Login</button>
+            </div>
+            
+            <!-- Signup Form -->
+            <div id="signup-form" class="auth-form">
+                <div class="input-group">
+                    <label>Full Name</label>
+                    <input type="text" id="signup-name" placeholder="Enter your name">
+                </div>
+                <div class="input-group">
+                    <label>Email</label>
+                    <input type="email" id="signup-email" placeholder="Enter your email">
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" id="signup-password" placeholder="Enter your password">
+                </div>
+                <div class="input-group">
+                    <label>Referral Code (Optional)</label>
+                    <input type="text" id="signup-referral" placeholder="Enter referral code">
+                </div>
+                <button class="auth-btn" onclick="handleSignup()">Sign Up</button>
+            </div>
+        </div>
+        
+        <!-- Main App Screen -->
+        <div id="main-screen" class="screen">
+            <!-- Header -->
+            <div class="app-header">
+                <div class="header-top">
+                    <h2>CashReward</h2>
+                    <div class="header-icons">
+                        <div class="icon-btn" onclick="showNotifications()">
+                            <i data-lucide="bell" class="w-6 h-6"></i>
+                            <span class="notification-badge" id="notificationBadge"></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Balance Card -->
+                <div class="balance-card">
+                    <div class="balance-label">Your Balance</div>
+                    <div class="balance-amount"><span id="balanceAmount">0</span> Coins</div>
+                    <div class="balance-actions">
+                        <button class="balance-action-btn" onclick="showPage('wallet')">Withdraw</button>
+                        <button class="balance-action-btn" onclick="showPage('refer')">Refer & Earn</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tasks Section -->
+            <div class="tasks-section">
+                <div class="section-header">
+                    <h3>Daily Tasks</h3>
+                    <span class="ads-left">Ads Left: <span id="adsLeft">10</span></span>
+                </div>
+                
+                <div class="tasks-grid" id="tasksGrid">
+                    <!-- Tasks will be populated here -->
+                </div>
+            </div>
+            
+            <!-- Content Pages -->
+            <div id="wallet-page" class="content-page">
+                <h3 class="text-xl font-bold mb-4">My Wallet</h3>
+                
+                <div class="withdrawal-card">
+                    <div class="info-row">
+                        <span class="info-label">Available Balance</span>
+                        <span class="info-value" id="walletBalance">0 Coins</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Minimum Withdrawal</span>
+                        <span class="info-value" id="minWithdrawal">5000 Coins</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Coin Value</span>
+                        <span class="info-value" id="coinValue">1000 Coins = ৳10</span>
+                    </div>
+                    
+                    <input type="number" id="withdrawAmount" class="withdraw-input" placeholder="Enter coin amount">
+                    <select id="withdrawMethod" class="withdraw-select">
+                        <option value="">Select Payment Method</option>
+                    </select>
+                    <input type="text" id="paymentDetail" class="withdraw-input" placeholder="Enter payment details">
+                    <button class="withdraw-btn" onclick="requestWithdrawal()">Request Withdrawal</button>
+                </div>
+                
+                <h4 class="font-semibold mb-3">Withdrawal History</h4>
+                <div class="history-list" id="withdrawalHistory">
+                    <!-- History will be populated here -->
+                </div>
+            </div>
+            
+            <div id="refer-page" class="content-page">
+                <h3 class="text-xl font-bold mb-4">Refer & Earn</h3>
+                
+                <div class="referral-card">
+                    <p class="text-gray-600 mb-2">Your Referral Code</p>
+                    <div class="referral-code-box">
+                        <span class="referral-code" id="referralCode">LOADING...</span>
+                        <button class="copy-btn" onclick="copyReferralCode()">
+                            <i data-lucide="copy" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                    <p class="text-sm text-gray-500">Share this code with friends and earn 100 coins each!</p>
+                </div>
+                
+                <button class="share-btn" onclick="shareReferral()">
+                    <i data-lucide="share-2" class="w-5 h-5 inline mr-2"></i>
+                    Share Your Code
+                </button>
+                
+                <div class="withdrawal-card mt-4">
+                    <h4 class="font-semibold mb-3">Have a Referral Code?</h4>
+                    <input type="text" id="applyReferralCode" class="withdraw-input" placeholder="Enter referral code">
+                    <button class="withdraw-btn" onclick="applyReferralCode()">Apply Code</button>
+                </div>
+            </div>
+            
+            <div id="profile-page" class="content-page">
+                <div class="profile-header">
+                    <div class="profile-avatar" id="profileAvatar"></div>
+                    <div class="profile-name" id="profileName"></div>
+                    <div class="profile-email" id="profileEmail"></div>
+                </div>
+                
+                <button class="logout-btn" onclick="handleLogout()">Logout</button>
+            </div>
+            
+            <div id="notifications-page" class="content-page">
+                <h3 class="text-xl font-bold mb-4">Notifications</h3>
+                <div class="notifications-list" id="notificationsList">
+                    <!-- Notifications will be populated here -->
+                </div>
+            </div>
+            
+            <!-- Bottom Navigation -->
+            <div class="bottom-nav">
+                <div class="nav-item active" onclick="showPage('home')">
+                    <i data-lucide="home" class="w-6 h-6"></i>
+                    <span>Home</span>
+                </div>
+                <div class="nav-item" onclick="showPage('wallet')">
+                    <i data-lucide="wallet" class="w-6 h-6"></i>
+                    <span>Wallet</span>
+                </div>
+                <div class="nav-item" onclick="showPage('refer')">
+                    <i data-lucide="users" class="w-6 h-6"></i>
+                    <span>Refer</span>
+                </div>
+                <div class="nav-item" onclick="showPage('profile')">
+                    <i data-lucide="user" class="w-6 h-6"></i>
+                    <span>Profile</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Alert Modal -->
+    <div id="alert-modal">
+        <div class="alert-content">
+            <div class="alert-message" id="alertMessage"></div>
+            <button class="alert-ok" onclick="hideAlert()">OK</button>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, updateDoc, collection, addDoc, query, where, getDocs, orderBy, serverTimestamp, onSnapshot } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+
+        // Firebase Configuration
+        const firebaseConfig = {
+    apiKey: "AIzaSyClC_1xls-OWfIxnWMo9mh_19lRCl1Rajg",
+    authDomain: "cash-reward-bot-5d547.firebaseapp.com",
+    databaseURL: "https://cash-reward-bot-5d547-default-rtdb.firebaseio.com",
+    projectId: "cash-reward-bot-5d547",
+    storageBucket: "cash-reward-bot-5d547.firebasestorage.app",
+    messagingSenderId: "900516183191",
+    appId: "1:900516183191:web:7643772c838021f140fdd2"
+  };
+
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Global variables
+        let currentUser = null;
+        let userData = null;
+        let appConfig = {};
+        let tasks = [
+            { id: 1, name: 'Watch Short Ad', reward: 50, icon: '🎥', type: 'interstitial' },
+            { id: 2, name: 'Click for Reward', reward: 50, icon: '🖱️', type: 'popup' },
+            { id: 3, name: 'Watch a Video', reward: 50, icon: '📺', type: 'inApp' },
+            { id: 4, name: 'Play Mini App', reward: 100, icon: '🎮', type: 'miniApp' }
+        ];
+
+        // Initialize app
+        window.addEventListener('load', () => {
+            lucide.createIcons();
+            setTimeout(() => {
+                document.getElementById('loading-screen').style.display = 'none';
+            }, 1000);
+            
+            onAuthStateChanged(auth, handleAuthStateChange);
+        });
+
+        // Handle auth state changes
+        async function handleAuthStateChange(user) {
+            if (user) {
+                currentUser = user;
+                await loadUserData();
+                await loadAppConfig();
+                checkNotifications();
+                setupRealtimeListeners();
+                showScreen('main-screen');
+                renderTasks();
+                updateUI();
+            } else {
+                currentUser = null;
+                userData = null;
+                showScreen('auth-screen');
+            }
+        }
+
+        // Setup realtime listeners
+        function setupRealtimeListeners() {
+            if (!currentUser) return;
+            
+            // Listen to user data changes
+            const userRef = doc(db, "users", currentUser.uid);
+            onSnapshot(userRef, (doc) => {
+                if (doc.exists()) {
+                    userData = doc.data();
+                    updateUI();
+                }
+            });
+            
+            // Listen to config changes
+            const configRef = doc(db, "config", "main");
+            onSnapshot(configRef, (doc) => {
+                if (doc.exists()) {
+                    appConfig = doc.data();
+                    updateUI();
+                }
+            });
+        }
+
+        // Load user data
+        async function loadUserData() {
+            if (!currentUser) return;
+            
+            const userRef = doc(db, "users", currentUser.uid);
+            const userSnap = await getDoc(userRef);
+            
+            if (userSnap.exists()) {
+                userData = userSnap.data();
+            } else {
+                // Create new user
+                const referralCode = generateReferralCode();
+                const newUser = {
+                    uid: currentUser.uid,
+                    name: currentUser.displayName || currentUser.email.split('@')[0],
+                    email: currentUser.email,
+                    balance: 50, // Welcome bonus
+                    referralCode: referralCode,
+                    referredBy: null,
+                    totalEarned: 50,
+                    totalWithdrawn: 0,
+                    dailyAdCount: 0,
+                    lastAdWatchDate: new Date().toISOString().split('T')[0],
+                    lastNotificationCheck: new Date(),
+                    createdAt: serverTimestamp(),
+                    isBlocked: false
+                };
+                
+                await setDoc(userRef, newUser);
+                userData = newUser;
+                
+                // Check if user was referred
+                const urlParams = new URLSearchParams(window.location.search);
+                const refCode = urlParams.get('ref') || sessionStorage.getItem('referral');
+                if (refCode && refCode !== referralCode) {
+                    await applyReferralBonus(refCode, false);
+                }
+            }
+        }
+
+        // Load app config
+        async function loadAppConfig() {
+            const configRef = doc(db, "config", "main");
+            const configSnap = await getDoc(configRef);
+            
+            if (configSnap.exists()) {
+                appConfig = configSnap.data();
+            } else {
+                appConfig = {
+                    minWithdrawal: 5000,
+                    dailyAdLimit: 10,
+                    coinValueCoins: 1000,
+                    coinValueTaka: 10,
+                    paymentMethods: ['bKash', 'Nagad', 'Rocket']
+                };
+            }
+        }
+
+        // Generate referral code
+        function generateReferralCode() {
+            return Math.random().toString(36).substring(2, 8).toUpperCase();
+        }
+
+        // Update UI
+        function updateUI() {
+            if (!userData) return;
+            
+            // Update balance displays
+            document.getElementById('balanceAmount').textContent = userData.balance || 0;
+            document.getElementById('walletBalance').textContent = userData.balance + ' Coins';
+            
+            // Update profile
+            document.getElementById('profileName').textContent = userData.name || 'User';
+            document.getElementById('profileEmail').textContent = userData.email || '';
+            document.getElementById('profileAvatar').textContent = (userData.name || 'U')[0].toUpperCase();
+            
+            // Update referral code
+            document.getElementById('referralCode').textContent = userData.referralCode || '......';
+            
+            // Update config info
+            document.getElementById('minWithdrawal').textContent = (appConfig.minWithdrawal || 5000) + ' Coins';
+            document.getElementById('coinValue').textContent = `${appConfig.coinValueCoins || 1000} Coins = ৳${appConfig.coinValueTaka || 10}`;
+            
+            // Update payment methods
+            const methodSelect = document.getElementById('withdrawMethod');
+            methodSelect.innerHTML = '<option value="">Select Payment Method</option>';
+            (appConfig.paymentMethods || ['bKash', 'Nagad', 'Rocket']).forEach(method => {
+                const option = document.createElement('option');
+                option.value = method;
+                option.textContent = method;
+                methodSelect.appendChild(option);
+            });
+            
+            // Update ads left
+            updateAdsLeft();
+            
+            // Recreate icons
+            lucide.createIcons();
+        }
+
+        // Update ads left count
+        function updateAdsLeft() {
+            const today = new Date().toISOString().split('T')[0];
+            if (userData.lastAdWatchDate !== today) {
+                userData.dailyAdCount = 0;
+            }
+            const adsLeft = Math.max(0, (appConfig.dailyAdLimit || 10) - (userData.dailyAdCount || 0));
+            document.getElementById('adsLeft').textContent = adsLeft;
+        }
+
+        // Render tasks
+        function renderTasks() {
+            const tasksGrid = document.getElementById('tasksGrid');
+            tasksGrid.innerHTML = '';
+            
+            tasks.forEach(task => {
+                const taskCard = document.createElement('div');
+                taskCard.className = 'task-card';
+                taskCard.innerHTML = `
+                    <div class="task-info">
+                        <div class="task-icon">${task.icon}</div>
+                        <div class="task-details">
+                            <h4>${task.name}</h4>
+                            <p>Reward: <span class="task-reward">+${task.reward} coins</span></p>
+                        </div>
+                    </div>
+                    <button class="claim-btn" onclick="claimReward('${task.type}', ${task.reward})">Claim</button>
+                `;
+                tasksGrid.appendChild(taskCard);
+            });
+            
+            lucide.createIcons();
+        }
+
+        // Show/hide screens
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        // Switch auth tabs
+        window.switchAuthTab = function(tab) {
+            document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+            
+            if (tab === 'login') {
+                document.querySelectorAll('.auth-tab')[0].classList.add('active');
+                document.getElementById('login-form').classList.add('active');
+            } else {
+                document.querySelectorAll('.auth-tab')[1].classList.add('active');
+                document.getElementById('signup-form').classList.add('active');
+            }
+        };
+
+        // Show page in main app
+        window.showPage = function(page) {
+            // Update navigation
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            document.querySelectorAll('.content-page').forEach(p => p.classList.remove('active'));
+            
+            if (page === 'home') {
+                document.querySelectorAll('.nav-item')[0].classList.add('active');
+            } else if (page === 'wallet') {
+                document.querySelectorAll('.nav-item')[1].classList.add('active');
+                document.getElementById('wallet-page').classList.add('active');
+                loadWithdrawalHistory();
+            } else if (page === 'refer') {
+                document.querySelectorAll('.nav-item')[2].classList.add('active');
+                document.getElementById('refer-page').classList.add('active');
+            } else if (page === 'profile') {
+                document.querySelectorAll('.nav-item')[3].classList.add('active');
+                document.getElementById('profile-page').classList.add('active');
+            }
+        };
+
+        // Show notifications
+        window.showNotifications = function() {
+            document.querySelectorAll('.content-page').forEach(p => p.classList.remove('active'));
+            document.getElementById('notifications-page').classList.add('active');
+            document.getElementById('notificationBadge').style.display = 'none';
+            loadNotifications();
+        };
+
+        // Handle signup
+        window.handleSignup = async function() {
+            const name = document.getElementById('signup-name').value;
+            const email = document.getElementById('signup-email').value;
+            const password = document.getElementById('signup-password').value;
+            const referralCode = document.getElementById('signup-referral').value;
+            
+            if (!name || !email || !password) {
+                return showAlert('Please fill all fields');
+            }
+            
+            document.getElementById('loading-screen').style.display = 'flex';
+            
+            try {
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                
+                // Store referral code in session for later use
+                if (referralCode) {
+                    sessionStorage.setItem('referral', referralCode);
+                }
+                
+                // Update user profile
+                const userRef = doc(db, "users", userCredential.user.uid);
+                await updateDoc(userRef, { name: name });
+                
+            } catch (error) {
+                showAlert(error.message);
+                document.getElementById('loading-screen').style.display = 'none';
+            }
+        };
+
+        // Handle login
+        window.handleLogin = async function() {
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            
+            if (!email || !password) {
+                return showAlert('Please enter email and password');
+            }
+            
+            document.getElementById('loading-screen').style.display = 'flex';
+            
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+            } catch (error) {
+                showAlert(error.message);
+                document.getElementById('loading-screen').style.display = 'none';
+            }
+        };
+
+        // Handle logout
+        window.handleLogout = async function() {
+            await signOut(auth);
+        };
+
+        // Claim reward
+        window.claimReward = async function(type, rewardAmount) {
+            if (!currentUser || !userData) return;
+            
+            // Check daily limit
+            const today = new Date().toISOString().split('T')[0];
+            if (userData.lastAdWatchDate !== today) {
+                userData.dailyAdCount = 0;
+            }
+            
+            if (userData.dailyAdCount >= (appConfig.dailyAdLimit || 10)) {
+                return showAlert('You have reached your daily ad watch limit');
+            }
+            
+            // Check if ad service is available
+            if (typeof window.show_10672607 !== 'function') {
+                return showAlert('Ad service is currently unavailable');
+            }
+            
+            document.getElementById('loading-screen').style.display = 'flex';
+            
+            try {
+                // Show ad based on type
+                let adPromise;
+                switch(type) {
+                    case 'interstitial':
+                        adPromise = window.show_10672607();
+                        break;
+                    case 'popup':
+                        adPromise = window.show_10672607('pop');
+                        break;
+                    case 'inApp':
+                        adPromise = window.show_10672607({
+                            type: 'inApp',
+                            inAppSettings: {
+                                frequency: 2,
+                                capping: 0.1,
+                                interval: 30,
+                                timeout: 5,
+                                everyPage: false
+                            }
+                        });
+                        break;
+                    case 'miniApp':
+                        adPromise = window.show_10672607();
+                        break;
+                    default:
+                        adPromise = window.show_10672607();
+                }
+                
+                await adPromise;
+                
+                // Update user data
+                const userRef = doc(db, "users", currentUser.uid);
+                const newBalance = (userData.balance || 0) + rewardAmount;
+                const newAdCount = (userData.dailyAdCount || 0) + 1;
+                
+                await updateDoc(userRef, {
+                    balance: newBalance,
+                    dailyAdCount: newAdCount,
+                    lastAdWatchDate: today,
+                    totalEarned: (userData.totalEarned || 0) + rewardAmount
+                });
+                
+                showAlert(`Congratulations! You earned ${rewardAmount} coins`);
+                
+            } catch (error) {
+                console.error('Ad error:', error);
+                showAlert('Failed to show ad. Please try again');
+            } finally {
+                document.getElementById('loading-screen').style.display = 'none';
+            }
+        };
+
+        // Request withdrawal
+        window.requestWithdrawal = async function() {
+            if (!currentUser || !userData) return;
+            
+            const amount = parseInt(document.getElementById('withdrawAmount').value);
+            const method = document.getElementById('withdrawMethod').value;
+            const paymentDetail = document.getElementById('paymentDetail').value;
+            const minWithdrawal = appConfig.minWithdrawal || 5000;
+            
+            if (!amount || amount <= 0) {
+                return showAlert('Please enter a valid amount');
+            }
+            
+            if (amount < minWithdrawal) {
+                return showAlert(`Minimum withdrawal is ${minWithdrawal} coins`);
+            }
+            
+            if (amount > userData.balance) {
+                return showAlert('Insufficient balance');
+            }
+            
+            if (!method) {
+                return showAlert('Please select a payment method');
+            }
+            
+            if (!paymentDetail) {
+                return showAlert('Please enter payment details');
+            }
+            
+            document.getElementById('loading-screen').style.display = 'flex';
+            
+            try {
+                // Deduct balance
+                const userRef = doc(db, "users", currentUser.uid);
+                await updateDoc(userRef, {
+                    balance: userData.balance - amount,
+                    totalWithdrawn: (userData.totalWithdrawn || 0) + amount
+                });
+                
+                // Create withdrawal request
+                await addDoc(collection(db, "withdrawals"), {
+                    userId: currentUser.uid,
+                    userName: userData.name,
+                    userEmail: userData.email,
+                    amount: amount,
+                    method: method,
+                    paymentDetail: paymentDetail,
+                    status: 'pending',
+                    requestedAt: serverTimestamp()
+                });
+                
+                showAlert('Withdrawal request submitted successfully');
+                
+                // Clear form
+                document.getElementById('withdrawAmount').value = '';
+                document.getElementById('paymentDetail').value = '';
+                
+            } catch (error) {
+                showAlert('Error: ' + error.message);
+            } finally {
+                document.getElementById('loading-screen').style.display = 'none';
+            }
+        };
+
+        // Load withdrawal history
+        async function loadWithdrawalHistory() {
+            if (!currentUser) return;
+            
+            const historyEl = document.getElementById('withdrawalHistory');
+            historyEl.innerHTML = '<p class="text-gray-500 text-center">Loading...</p>';
+            
+            try {
+                const q = query(
+                    collection(db, "withdrawals"),
+                    where("userId", "==", currentUser.uid),
+                    orderBy("requestedAt", "desc")
+                );
+                
+                const querySnapshot = await getDocs(q);
+                
+                if (querySnapshot.empty) {
+                    historyEl.innerHTML = '<p class="text-gray-500 text-center">No withdrawal history</p>';
+                    return;
+                }
+                
+                historyEl.innerHTML = '';
+                querySnapshot.forEach(doc => {
+                    const data = doc.data();
+                    const date = data.requestedAt ? data.requestedAt.toDate().toLocaleDateString() : 'N/A';
+                    const statusColor = {
+                        pending: 'text-yellow-600',
+                        approved: 'text-green-600',
+                        rejected: 'text-red-600'
+                    }[data.status] || 'text-gray-600';
+                    
+                    historyEl.innerHTML += `
+                        <div class="history-item">
+                            <div>
+                                <p class="font-semibold">${data.amount} Coins</p>
+                                <p class="text-xs text-gray-500">${data.method} - ${date}</p>
+                            </div>
+                            <p class="font-semibold ${statusColor} capitalize">${data.status}</p>
+                        </div>
+                    `;
+                });
+                
+            } catch (error) {
+                historyEl.innerHTML = '<p class="text-red-500 text-center">Error loading history</p>';
+            }
+        }
+
+        // Apply referral code
+        window.applyReferralCode = async function() {
+            const code = document.getElementById('applyReferralCode').value.toUpperCase().trim();
+            
+            if (!code) {
+                return showAlert('Please enter a referral code');
+            }
+            
+            if (code === userData.referralCode) {
+                return showAlert('You cannot use your own code');
+            }
+            
+            if (userData.referredBy) {
+                return showAlert('You have already used a referral code');
+            }
+            
+            document.getElementById('loading-screen').style.display = 'flex';
+            await applyReferralBonus(code, true);
+            document.getElementById('loading-screen').style.display = 'none';
+        };
+
+        // Apply referral bonus
+        async function applyReferralBonus(referrerCode, showMessage = true) {
+            try {
+                const usersRef = collection(db, "users");
+                const q = query(usersRef, where("referralCode", "==", referrerCode));
+                const querySnapshot = await getDocs(q);
+                
+                if (!querySnapshot.empty) {
+                    const referrerDoc = querySnapshot.docs[0];
+                    
+                    // Update referrer balance
+                    const referrerRef = doc(db, "users", referrerDoc.id);
+                    await updateDoc(referrerRef, {
+                        balance: (referrerDoc.data().balance || 0) + 100
+                    });
+                    
+                    // Update current user
+                    const userRef = doc(db, "users", currentUser.uid);
+                    await updateDoc(userRef, {
+                        balance: (userData.balance || 0) + 100,
+                        referredBy: referrerCode
+                    });
+                    
+                    if (showMessage) {
+                        showAlert('Referral code applied! You got 100 bonus coins');
+                    }
+                    
+                    document.getElementById('applyReferralCode').value = '';
+                    
+                } else if (showMessage) {
+                    showAlert('Invalid referral code');
+                }
+            } catch (error) {
+                if (showMessage) {
+                    showAlert('Error applying referral code');
+                }
+            }
+        }
+
+        // Copy referral code
+        window.copyReferralCode = function() {
+            const code = document.getElementById('referralCode').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                showAlert('Referral code copied!');
+            });
+        };
+
+        // Share referral
+        window.shareReferral = function() {
+            const code = userData.referralCode;
+            const text = `Join CashReward and earn money! Use my referral code: ${code}\n\nGet 100 bonus coins when you sign up!`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Join CashReward',
+                    text: text,
+                    url: window.location.href
+                });
+            } else {
+                copyReferralCode();
+            }
+        };
+
+        // Load notifications
+        async function loadNotifications() {
+            const listEl = document.getElementById('notificationsList');
+            listEl.innerHTML = '<p class="text-gray-500 text-center">Loading...</p>';
+            
+            try {
+                const q = query(collection(db, "notifications"), orderBy("createdAt", "desc"));
+                const querySnapshot = await getDocs(q);
+                
+                if (querySnapshot.empty) {
+                    listEl.innerHTML = '<p class="text-gray-500 text-center">No notifications</p>';
+                    return;
+                }
+                
+                listEl.innerHTML = '';
+                querySnapshot.forEach(doc => {
+                    const notif = doc.data();
+                    const date = notif.createdAt ? notif.createdAt.toDate().toLocaleDateString() : 'N/A';
+                    
+                    listEl.innerHTML += `
+                        <div class="notification-item">
+                            <div class="notification-title">${notif.title}</div>
+                            <div class="notification-message">${notif.message}</div>
+                            <div class="notification-date">${date}</div>
+                        </div>
+                    `;
+                });
+                
+                // Update last check
+                if (currentUser) {
+                    await updateDoc(doc(db, "users", currentUser.uid), {
+                        lastNotificationCheck: serverTimestamp()
+                    });
+                }
+                
+            } catch (error) {
+                listEl.innerHTML = '<p class="text-red-500 text-center">Error loading notifications</p>';
+            }
+        }
+
+        // Check for new notifications
+        async function checkNotifications() {
+            if (!currentUser || !userData.lastNotificationCheck) return;
+            
+            const lastCheck = userData.lastNotificationCheck;
+            if (lastCheck && typeof lastCheck.seconds !== 'undefined') {
+                const q = query(
+                    collection(db, "notifications"),
+                    where("createdAt", ">", lastCheck),
+                    orderBy("createdAt", "desc"),
+                    limit(1)
+                );
+                
+                const querySnapshot = await getDocs(q);
+                if (!querySnapshot.empty) {
+                    document.getElementById('notificationBadge').style.display = 'block';
+                    document.getElementById('notificationBadge').textContent = querySnapshot.size;
+                }
+            }
+        }
+
+        // Show alert
+        function showAlert(message) {
+            document.getElementById('alertMessage').textContent = message;
+            document.getElementById('alert-modal').style.display = 'flex';
+        }
+
+        // Hide alert
+        window.hideAlert = function() {
+            document.getElementById('alert-modal').style.display = 'none';
+        };
+
+        // Make functions global
+        window.showAlert = showAlert;
+    </script>
+</body>
+</html>
